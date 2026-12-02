@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.mug31.wacom-bamboo",
   "name": "Wacom Bamboo",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "homepage": "https://github.com/mug31/omarchy-tablet",
   "author": "mug31",
   "license": "MIT",

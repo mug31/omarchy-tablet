@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Wacom tablet settings. Every control sends a patch to
@@ -34,7 +35,7 @@ Panel {
   // slots (layout geometry + evdev code, ordered as the tablet is held).
   property var tablet: null
 
-  readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
+  readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(fg, 1.4)
   readonly property string uiFont: root.bar ? root.bar.fontFamily : Style.font.family
   readonly property bool connected: tablet !== null
@@ -533,7 +534,7 @@ Panel {
           visible: root.error !== ""
           width: parent.width
           text: root.error
-          color: Color.urgent
+          color: Commons.Color.urgent
           font.family: root.uiFont
           font.pixelSize: Style.font.caption
           wrapMode: Text.WordWrap
@@ -1083,7 +1084,7 @@ Panel {
               : root.buttonsService
                 ? "Press any pen or tablet button: its picture and row light up. App default leaves a button to the app you're in (Krita, Rnote…)."
                 : "The button helper (bin/tablet-buttons) isn't running, so mappings won't apply. See ~/.cache/omarchy-tablet/tablet-buttons.log"
-            color: root.buttonsService && root.inputAccess ? root.dim : Color.urgent
+            color: root.buttonsService && root.inputAccess ? root.dim : Commons.Color.urgent
             font.family: root.uiFont
             font.pixelSize: Style.font.caption
             wrapMode: Text.WordWrap
@@ -1534,7 +1535,7 @@ Panel {
     radius: Style.cornerRadius
     color: "transparent"
     border.width: 1
-    border.color: edit.activeFocus ? Color.accent : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, mouse.containsMouse ? 0.7 : 0.4)
+    border.color: edit.activeFocus ? Commons.Color.accent : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, mouse.containsMouse ? 0.7 : 0.4)
 
     TextEdit {
       id: edit
@@ -1547,7 +1548,7 @@ Panel {
       clip: true
       selectByMouse: true
       color: root.fg
-      selectionColor: Style.selectionFillFor(root.fg, Color.accent)
+      selectionColor: Style.selectionFillFor(root.fg, Commons.Color.accent)
       selectedTextColor: root.fg
       font.family: root.uiFont
       font.pixelSize: Style.font.bodySmall
@@ -1665,7 +1666,7 @@ Panel {
           width: Style.space(24)
           height: Style.space(9)
           radius: height / 2
-          color: lit ? root.fg : Color.background
+          color: lit ? root.fg : Commons.Color.background
           border.width: 1
           border.color: root.fg
           Behavior on color { ColorAnimation { duration: lit ? 60 : 400 } }
@@ -1809,9 +1810,9 @@ Panel {
           width: Math.max(Style.space(12), modelData.w * tabletDiagram.k)
           height: Math.max(Style.space(12), modelData.h * tabletDiagram.k)
           radius: Style.space(4)
-          color: lit ? root.fg : (done ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.3) : Color.background)
+          color: lit ? root.fg : (done ? Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.3) : Commons.Color.background)
           border.width: waiting ? 2 : 1
-          border.color: waiting ? Color.accent : root.fg
+          border.color: waiting ? Commons.Color.accent : root.fg
           Behavior on color { ColorAnimation { duration: lit ? 60 : 400 } }
 
           SequentialAnimation on opacity {
@@ -1827,7 +1828,7 @@ Panel {
             rotation: -root.rotation_
             textFormat: Text.PlainText
             text: String(modelData.index + 1)
-            color: parent.lit ? Color.background : root.fg
+            color: parent.lit ? Commons.Color.background : root.fg
             font.family: root.uiFont
             font.pixelSize: Math.max(8, Math.min(parent.width, parent.height) * 0.62)
             font.bold: true
