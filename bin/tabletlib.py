@@ -45,6 +45,15 @@ def hypr_name(kernel_name):
     return "".join("-" if c in " \n," else c.lower() for c in kernel_name)
 
 
+def lua_str(value):
+    """A Lua string literal for `value`.
+
+    Device names keep their own quotes: hypr_name() only replaces spaces, commas
+    and newlines, so a name is not safe to drop between "..." in `hyprctl eval`.
+    """
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+
+
 def _key_bits(bitmap):
     """Set bits of a sysfs capabilities bitmap ("800 630000 0 ..." high word first)."""
     bits = set()

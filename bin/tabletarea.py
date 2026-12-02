@@ -29,6 +29,9 @@ import os
 import sys
 from collections import namedtuple
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import tabletlib  # noqa: E402
+
 HOME = os.path.expanduser("~")
 STATE = os.path.join(HOME, ".config/omarchy/tablet.json")
 CTL = os.path.join(os.path.dirname(os.path.realpath(__file__)), "tablet-ctl")
@@ -298,10 +301,10 @@ class AreaLock:
     async def apply(self, pen, options, quarter=False):
         """Send `options` to the pen and to tablet-buttons' clone. At a quarter turn the options
         are in the clone's turned frame and the real pen is grabbed, so only the clone gets them."""
-        body = ", ".join(f'{k} = {v}' if v in ("true", "false") else f'{k} = "{v}"'
+        body = ", ".join(f'{k} = {v}' if v in ("true", "false") else f'{k} = {tabletlib.lua_str(v)}'
                          for k, v in options.items())
         for name in ((pen + "-remap",) if quarter else (pen, pen + "-remap")):
-            await run_cmd("hyprctl", "eval", f'hl.device({{ name = "{name}", {body} }})')
+            await run_cmd("hyprctl", "eval", f"hl.device({{ name = {tabletlib.lua_str(name)}, {body} }})")
 
     async def release(self, pen=None, force=False):
         """Back to the mapping the settings describe, as `tablet-ctl status` reports it. Does nothing

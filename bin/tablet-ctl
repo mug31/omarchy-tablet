@@ -210,8 +210,8 @@ def render(s, a, size, pen, finger):
         # The real pen, then tablet-buttons' clone (pen buttons remapped or a quarter turn).
         for name, turn, turned in ((pen, transform, False), (pen + "-remap", 0, quarter)):
             blocks.append(f"""hl.device({{
-    name = "{name}",
-    output = "{s["output"]}",
+    name = {tabletlib.lua_str(name)},
+    output = {tabletlib.lua_str(s["output"])},
     transform = {turn},
     left_handed = {lua_bool(flipped)},
 {area_lines(turned)}}})
@@ -228,7 +228,7 @@ def render(s, a, size, pen, finger):
     if finger:
         for name in (finger, finger + "-rotated"):
             blocks.append(f"""hl.device({{
-    name = "{name}",
+    name = {tabletlib.lua_str(name)},
     enabled = {lua_bool(s["fingerEnabled"])},
     left_handed = false,
     sensitivity = {s["fingerSpeed"]},
@@ -272,7 +272,8 @@ def unlatch(finger):
                 break
             time.sleep(0.1)
     for value in ("true", "false"):
-        subprocess.run(["hyprctl", "eval", f'hl.device({{ name = "{finger}", left_handed = {value} }})'],
+        subprocess.run(["hyprctl", "eval",
+                        f"hl.device({{ name = {tabletlib.lua_str(finger)}, left_handed = {value} }})"],
                        capture_output=True, timeout=5)
 
 
