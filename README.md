@@ -213,7 +213,11 @@ loads 0.4: the `require("hypr.tablet")` line is removed from
 `hyprland.lua` (the old file is kept as `hyprland.lua.wacom-bamboo.bak`),
 `tablet.lua` becomes `tablet.lua.bak`, and the `tablet-buttons` systemd
 service is stopped and its unit kept as `tablet-buttons.service.bak`.
-Settings and button mappings carry over.
+Settings and button mappings carry over. Only a `tablet.lua` the old plugin
+wrote is moved, recognised by the banner it starts with; a file of your own is
+left alone, together with the `require` line pointing at it. If a `.bak` name
+is taken, the new copy becomes `.bak.1`, `.bak.2` and so on, so no earlier
+backup is ever replaced.
 
 ## How it works
 
