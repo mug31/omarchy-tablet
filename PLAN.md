@@ -31,11 +31,15 @@ Verification of `f07edaa` is pending a maintainer decision on
 `approved-and-verified`, plus `standard-installation-approved` to drop the
 "Manual setup" status.
 
-HANCORE-linux listed three areas as incompletely reviewed, none of them a finding
-yet: native input/compositor contracts, process cleanup, and producer/resource
-bounds including the paste pipeline's termination. Scoping was asked on
-[#14397](https://github.com/omacom/omarchy-plugin-marketplace/issues/14397) and
-is unanswered. If a concrete failure comes back, fix it before the next release.
+HANCORE-linux's 3 Dec review of `f07edaa` reported one Medium finding: the legacy
+cleanup could move a `tablet.lua` it did not write and overwrite an existing
+backup. Fixed in 0.5.3 and answered in that thread; the new HEAD needs its own
+verification request before the catalog stops showing `Update unverified`.
+
+The three areas he listed as incompletely reviewed on `9e91183` — native
+input/compositor contracts, process cleanup, and producer/resource bounds
+including the paste pipeline's termination — are still unanswered on
+[#14397](https://github.com/omacom/omarchy-plugin-marketplace/issues/14397).
 
 ## Release note
 

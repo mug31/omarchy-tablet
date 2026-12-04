@@ -566,8 +566,11 @@ def retire_service():
     if not os.path.exists(SERVICE):
         return
     subprocess.run(["systemctl", "--user", "disable", "--now", "tablet-buttons.service"], capture_output=True)
+    bak, n = SERVICE + ".bak", 1
+    while os.path.exists(bak):
+        bak, n = f"{SERVICE}.bak.{n}", n + 1
     try:
-        os.replace(SERVICE, SERVICE + ".bak")
+        os.replace(SERVICE, bak)
     except OSError:
         pass  # another bar's copy got there first
     subprocess.run(["systemctl", "--user", "daemon-reload"], capture_output=True)
