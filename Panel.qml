@@ -159,7 +159,7 @@ Panel {
     appsScanned = true
   }
 
-  onTabChanged: if (tab === "apps" && !appsScanned) scanApps()
+  onTabChanged: if (tab === "apps") scanApps()  // afresh each time: the rows show open windows' classes
 
   function classKey(cls) { return String(cls).toLowerCase() }
 
@@ -169,9 +169,26 @@ Panel {
     })
   }
 
+  // As covers() in bin/tabletarea.py: "krita" stands for "org.kde.krita", not the other way round.
+  function covers(entry, cls) {
+    var e = classKey(entry), c = classKey(cls)
+    return e !== "" && (c === e || c.endsWith("." + e))
+  }
+
+  // One app under two names: a launcher may give either form.
+  function sameApp(a, b) { return covers(a, b) || covers(b, a) }
+
+  // Whether the lock already applies to windows of this class.
   function isListed(cls) {
     var apps = settings_.apps || {}
-    for (var k in apps) if (classKey(k) === classKey(cls)) return true
+    for (var k in apps) if (covers(k, cls)) return true
+    return false
+  }
+
+  // Whether a scanned launcher is already in the list.
+  function isAdded(cls) {
+    var apps = settings_.apps || {}
+    for (var k in apps) if (sameApp(k, cls)) return true
     return false
   }
 
@@ -184,14 +201,29 @@ Panel {
   // The launcher's name for a window class, or the class itself when no launcher is known.
   function appName(cls) {
     var list = appsReport.candidates || []
-    for (var i = 0; i < list.length; i++) if (classKey(list[i].class) === classKey(cls)) return list[i].name
+    for (var i = 0; i < list.length; i++) if (sameApp(list[i].class, cls)) return list[i].name
     return cls
+  }
+
+  // The class of the open window a row stands for ("org.kde.krita" for "krita"), or the saved or
+  // launcher name while the app isn't running. Only what the rows show: nothing is saved.
+  function windowClass(cls) {
+    var list = appsReport.windows || []
+    for (var i = 0; i < list.length; i++) if (classKey(list[i].class) === classKey(cls)) return list[i].class
+    for (var j = 0; j < list.length; j++) if (covers(cls, list[j].class)) return list[j].class
+    return cls
+  }
+
+  function isOpen(cls) {
+    var list = appsReport.windows || []
+    for (var i = 0; i < list.length; i++) if (covers(cls, list[i].class)) return true
+    return false
   }
 
   // Scanned apps that are not listed yet: the dismissed ones, or all the others.
   function suggestions(dismissed) {
     return (appsReport.candidates || []).filter(function(a) {
-      return !isListed(a.class) && isDismissed(a.class) === dismissed
+      return !isAdded(a.class) && isDismissed(a.class) === dismissed
     })
   }
 
@@ -336,6 +368,7 @@ Panel {
   onOpenedChanged: {
     if (opened) {
       refresh()
+      if (tab === "apps") scanApps()
     } else {
       editing = false
       if (identifying) stopIdentify()
@@ -928,7 +961,7 @@ Panel {
                 model: root.appList()
                 AppRow {
                   title: root.appName(modelData)
-                  subtitle: modelData
+                  subtitle: root.windowClass(modelData)
                   primaryIcon: "\uf00d"
                   primaryTip: "Remove from the list"
                   onPrimary: root.removeApp(modelData)
@@ -976,7 +1009,9 @@ Panel {
                 model: root.suggestions(false)
                 AppRow {
                   title: modelData.name
-                  subtitle: modelData.class + (modelData.guessed ? " · class guessed" : "")
+                  subtitle: root.windowClass(modelData.class)
+                      // A running window confirms a guess.
+                      + (modelData.guessed && !root.isOpen(modelData.class) ? " · class guessed" : "")
                   primaryIcon: "\uf067"
                   primaryTip: modelData.guessed
                     ? "Add (the window class is a guess; use Add an open window if the lock doesn't engage)"
@@ -1002,7 +1037,7 @@ Panel {
                 model: root.showDismissed ? root.suggestions(true) : []
                 AppRow {
                   title: modelData.name
-                  subtitle: modelData.class
+                  subtitle: root.windowClass(modelData.class)
                   primaryIcon: "\uf0e2"
                   primaryTip: "Suggest this app again"
                   onPrimary: root.restoreApp(modelData.class)

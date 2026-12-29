@@ -142,7 +142,7 @@ All of this is set from the panel; the keys are listed for scripting.
 | :----------------------- | :-------------------------------------------------------------------- |
 | `areaLock`              | Lock the pen to the windows of the apps below.                       |
 | `areaActivate`          | `"button"` (default), `"hover"` or `"tap"`.                          |
-| `apps`                  | Window class → `{"mode": "window"}`. Matched without regard to case. |
+| `apps`                  | Window class → `{"mode": "window"}`. Matched without regard to case; a short name such as `krita` also matches `org.kde.krita`. |
 | `ignoredApps`           | Classes the app scan no longer suggests.                             |
 | `ignoreTaps`            | Drop the pen tip's click in the apps below.                          |
 | `tapIgnoredApps`        | Window classes of those apps. Starts as the file managers.           |

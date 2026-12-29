@@ -452,7 +452,9 @@ def apps_report(s):
     that are listed or dismissed without asking again."""
     listed = {c.lower() for c in s["apps"]}
     ignored = {c.lower() for c in s["ignoredApps"]}
-    candidates = [dict(a, listed=a["class"].lower() in listed, ignored=a["class"].lower() in ignored)
+    # A launcher may name an app by either form, so for a suggestion the match goes both ways.
+    candidates = [dict(a, listed=any(tabletarea.covers(e, a["class"]) or tabletarea.covers(a["class"], e)
+                                     for e in listed), ignored=a["class"].lower() in ignored)
                   for a in tabletarea.installed_apps()]
     seen = set()
     windows = []
@@ -460,7 +462,7 @@ def apps_report(s):
         cls = c.get("class") or ""
         if cls and cls.lower() not in seen:
             seen.add(cls.lower())
-            windows.append({"class": cls, "title": c.get("title", ""), "listed": cls.lower() in listed})
+            windows.append({"class": cls, "title": c.get("title", ""), "listed": tabletarea.covered(cls, listed)})
     return {"candidates": candidates, "windows": windows}
 
 

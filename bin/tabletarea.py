@@ -118,6 +118,18 @@ async def run_cmd(*args, timeout=5):
         return ""
 
 
+def covers(entry, cls):
+    """True when the listed `entry` stands for windows of class `cls`: the same name, or the last
+    part of a dotted one ("krita" for "org.kde.krita"), since a launcher's StartupWMClass is often
+    only that. Not the other way round, and without regard to case."""
+    entry, cls = entry.lower(), cls.lower()
+    return bool(entry) and (cls == entry or cls.endswith("." + entry))
+
+
+def covered(cls, entries):
+    return any(covers(entry, cls) for entry in entries)
+
+
 Settings = namedtuple("Settings", "lock apps pen size mode ignore ignored quarter", defaults=(False,))
 
 
@@ -249,9 +261,9 @@ class AreaLock:
                 window = json.loads(await run_cmd("hyprctl", "activewindow", "-j") or "{}")
             except ValueError:
                 window = {}
-            self.in_ignored = ignore and window.get("class", "").lower() in ignored
+            self.in_ignored = ignore and covered(window.get("class", ""), ignored)
             cls = window.get("class", "").lower()
-            if cls and (mode == "button" or cls in apps) and window.get("mapped", True):
+            if cls and (mode == "button" or covered(cls, apps)) and window.get("mapped", True):
                 self.focus = cls
                 self.focus_addr = window.get("address")
                 if self.tapped and lock and mode == "tap":
