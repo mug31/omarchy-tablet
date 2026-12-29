@@ -90,6 +90,19 @@ class Scan(unittest.TestCase):
         self.assertEqual([a["name"] for a in apps], ["PhotoCraft (mine)"])
 
 
+class ClassNames(unittest.TestCase):
+    def test_short_entry_covers_the_dotted_window_class(self):
+        self.assertTrue(tabletarea.covers("krita", "org.kde.krita"))
+        self.assertTrue(tabletarea.covers("PhotoCraft", "ai.storyteller.photocraft"))
+        self.assertTrue(tabletarea.covers("Blender", "blender"))
+
+    def test_only_a_whole_last_part_counts(self):
+        self.assertFalse(tabletarea.covers("rita", "org.kde.krita"))
+        self.assertFalse(tabletarea.covers("kde", "org.kde.krita"))
+        self.assertFalse(tabletarea.covers("org.kde.krita", "krita"))
+        self.assertFalse(tabletarea.covers("", "org.kde."))
+
+
 class SettingsFile(unittest.TestCase):
     """AreaLock.settings() reads tablet.json; point it at a temporary one."""
 
@@ -184,6 +197,12 @@ class Pinned(unittest.IsolatedAsyncioTestCase):
 
     def tearDown(self):
         tabletarea.run_cmd = self.saved
+
+    async def test_hover_locks_a_dotted_class_listed_by_its_last_part(self):
+        self.a.settings = lambda: tabletarea.Settings(True, {"krita"}, "pen", PTH650, "hover", False, set())
+        self.clients[0]["class"] = "org.kde.krita"
+        await self.a.evaluate()
+        self.assertEqual(self.log, ["apply"])
 
     async def test_lock_stays_on_its_window_when_focus_moves(self):
         await self.a.evaluate()
